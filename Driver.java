@@ -2,24 +2,31 @@
 
 public class Driver extends Person implements IDriver{
 	
-	private String vehiclePlate;
-	private VehicleType vehicleType;
+	private final String vehiclePlate;
+	private final VehicleType vehicleType;
 	
 
 	public Driver( int id, String n , String pn , String vp, VehicleType vt) {
 		super( id, n, pn );
-		setVehiclePlate(vp);
-		this.vehicleType = vt;
+		checkVehiclePlate(vp);
+		vehiclePlate = vp;
+		vehicleType = vt;
 		
 		
 	}
 
 	public String getVehiclePlate() {
 		return vehiclePlate;
+		
+	}
+	
+	public VehicleType getVehicleType() {
+		return vehicleType;
 	}
 
 
-	public void setVehiclePlate(String vehiclePlate) {
+
+	public void checkVehiclePlate(String vehiclePlate) {
 		
 		if (vehiclePlate == null || vehiclePlate.length() != 7) //message to user if plate length is not exactly 7
 			throw new IllegalArgumentException ("Vehicle plate should be 7 charachters.\n");
@@ -35,22 +42,11 @@ public class Driver extends Person implements IDriver{
 		}
 					
 		
-		this.vehiclePlate = vehiclePlate;
 	}
 
 
-	public VehicleType getVehicleType() {
-		return vehicleType;
-	}
-
-
-	public void setVehicleType(VehicleType vehicleType) {
-		this.vehicleType = vehicleType;
-		
-	}
 
 	public int compareTo(IDriver other) { //compare drivers by their id
-		
 		if (ID == other.getId())
 			return 0;
 		
