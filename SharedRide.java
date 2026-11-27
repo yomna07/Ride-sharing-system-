@@ -1,49 +1,27 @@
 
-
 public class SharedRide extends Ride implements ISharedRide{
 	
-	private LinkedList<IRider> riders = new LinkedList<IRider>(); // several riders
+	private final IBST<Integer , IRider> riders; // several riders
 	
 	
-	public SharedRide (String pickL , IDateTime pickup , String dropL , IDateTime dropoff , IDriver d, int id) {
-		super (pickL , pickup , dropL , dropoff , d , id);
+	public SharedRide (int id , String pickL  , String dropL  , ITimeSlot time , IDriver d) {
+		super (id , pickL , dropL , time , d  );
+		riders = new BST <Integer , IRider>();
 		
 	}
 
-	public LinkedList<IRider> getParticipants() {
-		return riders;
+	
+	public boolean addParticipant(IRider rider) { //adds rider
+
+		return riders.insert( rider.getId() , rider);
 	}
 
 	
-	public boolean addParticipant(IRider rider) { //adds rider if id doesnt exist already
-		if (rider == null || hasRider(rider.getId()))
-			return false;
-	
-		riders.insert(rider);
-		return true;
-	}
-
-	
-	public boolean removeParticipantById(int riderId) {  //searches for a rider by id and removes if found
+	public boolean removeParticipantById(int riderId) {  
 		
-		if (riders.empty())
-			return false;
-			
-		riders.findFirst();
-		while ( !riders.last() ) {
-			if (riders.retrieve().getId() == riderId) {
-				riders.remove();
-				return true; 
-				}
-			riders.findNext();
+		return riders.removeKey(riderId); 
 		}
-		
-		if (riders.retrieve().getId() == riderId) {
-			riders.remove();
-			return true;
-			}
-		return false;
-	}
+			
 
 	public boolean isEmpty() {
 		return riders.empty();
@@ -51,36 +29,33 @@ public class SharedRide extends Ride implements ISharedRide{
 
 
 	public boolean hasRider(int riderId) { //looks through the participants of the ride searching for a specific rider by id
-		
-		if ( riders.empty())
-			return false;
-		riders.findFirst();
-		while (! riders.last() ) {
-			if (riders.retrieve().getId() == riderId)
-				return true;
-			riders.findNext();
+	
+		return riders.findKey(riderId);
 		}
-		
-		return riders.retrieve().getId() == riderId;
-		
-	}
+			
+	
 	
 	public String toString() {
 		
+		
+		LinkedList<IRider> riderList = riders.inOrder();
+		String print = "[Shared Ride]\n" + super.toString() + "\nRiders: ";
+		
 		if (riders.empty())
-			return "No riders\n";
+			return "No riders yet\n";
 		
-		riders.findFirst();
-		String str = super.toString();
-		while (!riders.last()){
-			str = str + riders.retrieve().toString() +"\n";
-			riders.findNext(); 
+		riderList.findFirst();
+		while (!riderList.last()) {
+		print = print + riderList.retrieve().toString() +"\n";
+		riderList.findNext();
 		}
-		str = str + riders.retrieve() +"\n";
-			
-		return str;
-		
-		
+		print = print + riderList.retrieve().toString() +"\n" ;
+		return print;
+	}
+	
+
+	public LinkedList<IRider> getParticipants() {
+		return riders.inOrder();
 	}
 
 }
