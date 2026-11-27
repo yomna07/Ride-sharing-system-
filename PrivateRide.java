@@ -1,12 +1,10 @@
-
-
 public class PrivateRide extends Ride implements IPrivateRide{
 	
-	private IRider rider; // one rider only
+	private final IRider rider; // one rider only
 	
-	public PrivateRide (String pickL ,  IDateTime pickup , String dropL , IDateTime dropoff , IDriver d , int id, IRider r) {
-		super (pickL ,  pickup , dropL , dropoff , d , id);
-		rider = r;
+	public PrivateRide (int id, String pickupL , String dropoffL , ITimeSlot time,  IDriver d ,  IRider rider) {
+		super (id , pickupL ,  dropoffL , time , d );
+		this.rider = rider;
 	}
 
 
@@ -14,10 +12,6 @@ public class PrivateRide extends Ride implements IPrivateRide{
 		return rider;
 	}
 
-	
-	public void setRider(IRider rider) {
-		this.rider = rider;
-	}
 
 	
 	public boolean hasRider(int riderId) {
@@ -26,7 +20,7 @@ public class PrivateRide extends Ride implements IPrivateRide{
 	}
 	
 	public String toString() {
-		return "[Private Ride]\n" + super.toString() + "\nRider: " + rider.getName() +"\nRider ID: "+ rider.getId() +"\n";
+		return "[Private Ride]\n" + super.toString() + "Rider: " + rider.getName() +"\nRider ID: "+ rider.getId() +"\n";
 	}
 
 }
