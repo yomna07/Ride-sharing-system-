@@ -1,24 +1,20 @@
 
-
 public abstract class Person implements IPerson {
 	
-	protected String name;
+	protected final String name;
 	protected final int ID; // id set only once at creation
 	protected String PhoneNumber;
-	protected LinkedList<IRide> rideHistory;
+	protected IBST<ITimeSlot , IRide> schedule;
 	
 	
 	public  Person ( int id , String n , String pn) {
 		name = n;
 		ID = id;
 		setPhoneNumber(pn); //phone number format validation
-		rideHistory = new LinkedList<IRide>();
+		schedule= new BST<ITimeSlot , IRide>();
 		
 		}
 	
-	public void setName(String name) {
-		this.name = name;
-	}
 
 	public String getName() {
 		return name;
@@ -46,12 +42,12 @@ public abstract class Person implements IPerson {
 		return PhoneNumber;
 	}
 
-	public LinkedList<IRide> getRideHistory() {
-		return rideHistory;
+	public IBST<ITimeSlot , IRide> getSchedule() {
+		return schedule;
 	}
 	
 	public String toString() {
-		return "Name: " + name + "\nID: " + ID + "\nPhone Number: " + PhoneNumber + "\nRides: " + LinkedList.length(rideHistory) + "\n";
+		return "Name: " + name + "\nID: " + ID + "\nPhone Number: " + PhoneNumber + "\n";
 	}
 	
 	
