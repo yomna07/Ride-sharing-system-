@@ -1,14 +1,13 @@
 
-
 public class Rider extends Person implements IRider {
 
-	private String email;
-	private String city;
+	private final String email;
+	private final String city;
 	
-	public Rider (int id , String n, String pn , String e, String c) {
-		super (id, n , pn);
-		email = e;
-		city = c;
+	public Rider (int id , String name, String phoneNumber , String email, String city) {
+		super (id, name , phoneNumber);
+		this.email = email;
+		this.city = city;
 	}
 	
 
@@ -16,17 +15,9 @@ public class Rider extends Person implements IRider {
 		return email;
 	}
 
-	public void setEmail(String email) {
-		this.email = email;
-	}
 
 	public String getHomeCity() {
 		return city;
-	}
-
-	public void setHomeCity(String homeCity) {
-		city = homeCity;
-		
 	}
 
 	public int compareTo(IRider other) {
@@ -39,7 +30,7 @@ public class Rider extends Person implements IRider {
 	}
 	
 	public String toString() {
-		return super.toString() + "\nRider Email: " + email + "\nRider Home City: " + city; 
+		return super.toString() + "Rider Email: " + email + "\nRider Home City: " + city; 
 	}
 
 }
