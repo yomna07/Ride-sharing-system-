@@ -24,10 +24,8 @@ public class RideSharingSystem implements IRideSharingSystem {
 //////////////////////////////////////////////////////////
 
 
-    
-    
-    
-    public LinkedList<IRide> getAllRidesAlphabetically() {
+
+		public LinkedList<IRide> getAllRidesAlphabetically() {
 		return joinRides(ridesByPickupLocation.inOrder());
     	}
 
@@ -78,6 +76,8 @@ public class RideSharingSystem implements IRideSharingSystem {
     	}
     
    
+ 
+
   ////////////////////////////////////////////
     
     public LinkedList<IDriver> findAvailableDrivers(ITimeSlot timeSlot , VehicleType vehicleType){
@@ -106,6 +106,8 @@ public class RideSharingSystem implements IRideSharingSystem {
     
 ///////////////////////////////////////////
 	
+	
+
 	public int schedulePrivateRide(String pickupLocation, String dropoffLocation, ITimeSlot timeSlot, int riderId, int driverId) {
 		
 		if (timeSlot == null)
@@ -214,6 +216,7 @@ public class RideSharingSystem implements IRideSharingSystem {
 		
 	}
 
+	
 	//////////////////////////////////////////////
 	
 	public LinkedList<IRider> getSharedRideParticipants(int rideId) {
@@ -350,9 +353,4 @@ public class RideSharingSystem implements IRideSharingSystem {
 		to.insert(from.retrieve());
 	}
 	
-	
-		
-	
-	} 
-
-
+ 
