@@ -1,10 +1,9 @@
-
 public class Rider extends Person implements IRider {
 
 	private final String email;
 	private final String city;
 	
-	public Rider (int id , String name, String phoneNumber , String email, String city) {
+	public Rider (int id , String name , String email, String phoneNumber, String city) {
 		super (id, name , phoneNumber);
 		this.email = email;
 		this.city = city;
