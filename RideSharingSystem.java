@@ -20,9 +20,259 @@ public class RideSharingSystem implements IRideSharingSystem {
     int nextRideId;
     
   ///////////////////////////////////////////////////////////////////////////
-//////////////////////////////////////////////////////////
+
+
+public RideSharingSystem() {
+        ridersById = new BST<Integer, IRider>();
+        ridersByName = new BST<String, IBST<Integer, IRider>>();
+        ridersByHomeCity = new BST<String, IBST<Integer, IRider>>();
+	   ridesById = new BST<Integer, IRide>();
+         ridesByPickupLocation = new BST<String, IBST<Integer, IRide>>();
+        ridesByPickupTime = new BST<IDateTime, IBST<Integer, IRide>>();
+        driversById = new BST<Integer, IDriver>();
+        driversByPlate = new BST<String, IDriver>();
+        driversByVehicleType = new BST<VehicleType, IBST<Integer, IDriver>>();
+        nextRideId = 1;
+    }
+
+
+	
 //////////////////////////////////////////////////////////
 
+private <K extends Comparable<K>, T> void addToIndex(IBST<K, IBST<Integer, T>> index, K key,  int id, T obj) {
+        if (index.findKey(key)) {
+            index.retrieve().insert(id, obj);
+        } else {
+            IBST<Integer, T> group = new BST<Integer, T>();
+            group.insert(id, obj);
+            index.insert(key, group);
+        }
+    }
+
+	
+//////////////////////////////////////////////////////////
+
+
+private <K extends Comparable<K>, T> void removeFromIndex(IBST<K, IBST<Integer, T>> index,
+                                                              K key, int id) {
+        if (!index.findKey(key))
+            return;
+        IBST<Integer, T> group = index.retrieve();
+        group.removeKey(id);
+        if (group.empty())
+            index.removeKey(key);
+    }
+
+
+
+
+	//////////////////////////////////////////////////////////
+private <K extends Comparable<K>, T> LinkedList<T> listOf(IBST<K, IBST<Integer, T>> index,
+                                                              K key) {
+        if (index.findKey(key)) {
+            return index.retrieve().inOrder();
+        }
+        return new LinkedList<T>();
+    }
+//////////////////////////////////////////////////////////
+	
+    public int loadRidersFromCSV(String ridersFilePath) {
+        int added = 0;
+        try {
+            Scanner reader = new Scanner(new File(ridersFilePath));
+            while (reader.hasNextLine()) {
+                String[] fields = reader.nextLine().split(",");
+                try {
+                    Rider rider = new Rider(Integer.parseInt(fields[0]), fields[1], fields[2], fields[3], fields[4]);
+                    if (addRider(rider)) {
+                        added++;
+                    }
+                } catch (Exception e) {
+                }
+            }
+            reader.close();
+            return added;
+        } catch (FileNotFoundException e) {
+            return -1;
+        }
+    }
+//////////////////////////////////////////////////////////
+    public int loadDriversFromCSV(String driversFilePath) {
+        int added = 0;
+        try {
+            Scanner reader = new Scanner(new File(driversFilePath));
+            while (reader.hasNextLine()) {
+                String[] fields = reader.nextLine().split(",");
+                try {
+                    VehicleType type = VehicleType.valueOf(fields[4]);
+                    Driver driver = new Driver(Integer.parseInt(fields[0]), fields[1], fields[2], fields[3], type);
+                    if (addDriver(driver)) {
+                        added++;
+                    }
+                } catch (Exception e) {
+                }
+            }
+            reader.close();
+            return added;
+        } catch (FileNotFoundException e) {
+            return -1;
+        }
+    }
+//////////////////////////////////////////////////////////
+    public int loadRidesFromCSV(String ridesFilePath) {
+        int added = 0;
+        try {
+            Scanner reader = new Scanner(new File(ridesFilePath));
+            while (reader.hasNextLine()) {
+                String[] fields = reader.nextLine().split(",");
+                try {
+                    ITimeSlot slot = new TimeSlot(DateTime.parse(fields[2]), DateTime.parse(fields[3]));
+                    int driverId = Integer.parseInt(fields[5]);
+                    int rideId = -1;
+                    if (fields[0].equals("PRIVATE")) {
+                        int riderId = Integer.parseInt(fields[6]);
+                        rideId = schedulePrivateRide(fields[1], fields[4], slot, riderId, driverId);
+                    } else if (fields[0].equals("SHARED")) {
+                        String[] idParts = fields[6].split(";");
+                        int[] riderIds = new int[idParts.length];
+                        for (int i = 0; i < idParts.length; i++)
+                            riderIds[i] = Integer.parseInt(idParts[i]);
+                        rideId = scheduleSharedRide(fields[1], fields[4], slot, riderIds, driverId);
+                    }
+                    if (rideId != -1)
+                        added++;
+                } catch (Exception e) {
+                }
+            }
+            reader.close();
+            return added;
+        } catch (FileNotFoundException e) {
+            return -1;
+        }
+    }
+//////////////////////////////////////////////////////////
+    public boolean addRider(IRider rider) {
+        if (rider == null)
+            return false;
+        if (ridersById.findKey(rider.getId()))
+            return false;
+        ridersById.insert(rider.getId(), rider);
+        addToIndex(ridersByName, rider.getName(), rider.getId(), rider);
+        addToIndex(ridersByHomeCity, rider.getHomeCity(), rider.getId(), rider);
+        return true;
+    }
+//////////////////////////////////////////////////////////
+    public IRider searchRiderById(int riderId) {
+        if (!ridersById.findKey(riderId)) {
+            return null;
+        }
+        return ridersById.retrieve();
+    }
+
+//////////////////////////////////////////////////////////
+public LinkedList<IRider> searchRidersByHomeCity(String homeCity) {
+        return listOf(ridersByHomeCity, homeCity);
+    }
+
+/////////////////////////////////////////////////
+public LinkedList<IRider> getAllRiders() {
+        return ridersById.inOrder();
+    }
+//////////////////////////////////////////////////////////
+public LinkedList<IRider> searchRidersByName(String fullName) {
+        return listOf(ridersByName, fullName);
+    }
+
+/////////////////////////////////////////////////////////////
+ public boolean removeRider(int riderId) {
+        IRider rider = searchRiderById(riderId);
+        if (rider == null)
+            return false;
+        LinkedList<IRide> scheduledRides = rider.getSchedule().inOrder();
+        if (!scheduledRides.empty()) {
+            scheduledRides.findFirst();
+            while (!scheduledRides.last()) {
+                leaveRide(rider, scheduledRides.retrieve());
+                scheduledRides.findNext();
+            }
+            leaveRide(rider, scheduledRides.retrieve());
+        }
+        ridersById.removeKey(riderId);
+        removeFromIndex(ridersByName, rider.getName(), riderId);
+        removeFromIndex(ridersByHomeCity, rider.getHomeCity(), riderId);
+        return true;
+    }
+
+
+/////////////////////////////////////////////////////////////
+	
+    private void leaveRide(IRider rider, IRide ride) {
+        if (ride instanceof ISharedRide) {
+            ISharedRide sharedRide = (ISharedRide) ride;
+            sharedRide.removeParticipantById(rider.getId());
+            rider.getSchedule().removeKey(ride.getTimeSlot());
+            if (sharedRide.isEmpty())
+                deleteRide(ride);
+        } else {
+            deleteRide(ride);
+        }
+    }
+
+	/////////////////////////////////////////////////////
+public IDriver searchDriverById(int driverId) {
+        if (!driversById.findKey(driverId)) {
+            return null;
+        }
+
+        return driversById.retrieve();
+    }
+
+	//////////////////////////////////////////////////////////
+public boolean addDriver(IDriver driver) {
+        if (driver == null)
+            return false;
+        if (driversById.findKey(driver.getId()))
+            return false;
+        if (driversByPlate.findKey(driver.getVehiclePlate()))
+            return false;
+        driversById.insert(driver.getId(), driver);
+        driversByPlate.insert(driver.getVehiclePlate(), driver);
+        addToIndex(driversByVehicleType, driver.getVehicleType(), driver.getId(), driver);
+        return true;
+    }
+
+
+	//////////////////////////////////////////////////////////
+public boolean removeDriver(int driverId) {
+        IDriver driver = searchDriverById(driverId);
+        if (driver == null)
+            return false;
+        LinkedList<IRide> scheduledRides = driver.getSchedule().inOrder();
+        if (!scheduledRides.empty()) {
+            scheduledRides.findFirst();
+            while (!scheduledRides.last()) {
+                deleteRide(scheduledRides.retrieve());
+                scheduledRides.findNext();
+            }
+            deleteRide(scheduledRides.retrieve());
+        }
+        driversById.removeKey(driverId);
+        driversByPlate.removeKey(driver.getVehiclePlate());
+        removeFromIndex(driversByVehicleType, driver.getVehicleType(), driverId);
+        return true;
+    }
+
+	//////////////////////////////////////////////////////////
+public LinkedList<IDriver> getAllDrivers() {
+        return driversById.inOrder();
+    }
+
+//////////////////////////////////////////////////////////
+	 public LinkedList<IDriver> searchDriversByVehicleType(VehicleType vehicleType) {
+        return listOf(driversByVehicleType, vehicleType);
+    }
+
+	//////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 
 		public LinkedList<IRide> getAllRidesAlphabetically() {
