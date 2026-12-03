@@ -88,10 +88,19 @@ public class Main {
 				int type = input.nextInt();
 				System.out.println("Enter ID");
 				int ID = input.nextInt();
-				if (type == 1)
-					printList(rideSharing.searchRiderById(ID).getSchedule().inOrder());
-				if (type == 2)
-					printList(rideSharing.searchDriverById(ID).getSchedule().inOrder());
+				
+				if (type == 1) {
+					if (! (rideSharing.searchRiderById(ID) == null ))
+						printList(rideSharing.searchRiderById(ID).getSchedule().inOrder());
+					else
+						System.out.println ("Rider ID doesnt exist");
+					}
+				
+				if (type == 2) {
+					if (! (rideSharing.searchDriverById(ID) == null ))
+						printList(rideSharing.searchDriverById(ID).getSchedule().inOrder());
+					else
+						System.out.println ("Driver ID doesnt exist");}
 				break;
 
 			case 6: // size height smallest possible height
