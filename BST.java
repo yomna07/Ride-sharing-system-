@@ -120,7 +120,31 @@ public class BST<K extends Comparable<K>, T> implements IBST<K, T> {
     }
 
 
-  
+
+ public int nbKeyComp(K key) {
+    BSTNode<K, T> p = root;
+    int count = 0;
+
+    while (p != null) {
+        count++;
+        int cmp = key.compareTo(p.key);
+
+        if (cmp == 0) {
+            return count;
+        } else if (cmp < 0) {
+            p = p.left;
+        } else {
+            p = p.right;
+        }
+    }
+
+    return count;
+}
+
+
+
+
+    
     public LinkedList<T> rangeSearch(K low, K high) {
         LinkedList<T> result = new LinkedList<T>();
         recRange(root, low, high, result);
@@ -152,19 +176,5 @@ public class BST<K extends Comparable<K>, T> implements IBST<K, T> {
         return left > right ? left + 1 : right + 1;
     }
 
-    public int nbKeyComp(K key) {
-        BSTNode<K, T> p = root;                        
-        int count = 0;
-        while (p != null) {
-            count++;                                    
-            if (key.compareTo(p.key) == 0) // found 
-                return count;
-            else if (key.compareTo(p.key) < 0)
-                p = p.left;
-            else
-                p = p.right;
-          
-        }
-        return count;
-    }
+   
 }
