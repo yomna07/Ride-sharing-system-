@@ -55,9 +55,8 @@ public class Driver extends Person implements IDriver{
 	}
 	
 	public String toString() {
-		
-		return super.toString() + "\nVehicle Plate: " + vehiclePlate + "\nVehicle Type: " + vehicleType;
-	}
+    return super.toString() + ", Vehicle Plate: " + vehiclePlate + ", Vehicle Type: " + vehicleType;
+}
 
 
 }
