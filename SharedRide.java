@@ -35,23 +35,26 @@ public class SharedRide extends Ride implements ISharedRide{
 			
 	
 	
-	public String toString() {
-		
-		
-		LinkedList<IRider> riderList = riders.inOrder();
-		String print = "[Shared Ride]\n" + super.toString() + "\nRiders: ";
-		
-		if (riders.empty())
-			return "No riders yet\n";
-		
-		riderList.findFirst();
-		while (!riderList.last()) {
-		print = print + riderList.retrieve().toString() +"\n";
-		riderList.findNext();
-		}
-		print = print + riderList.retrieve().toString() +"\n" ;
-		return print;
-	}
+	ppublic String toString() {
+    LinkedList<IRider> riderList = riders.inOrder();
+
+    String print = "[Shared Ride] "
+        + super.toString() + ", Riders: ";
+
+    if (riders.empty())
+        return print + "No riders yet";
+
+    riderList.findFirst();
+
+    while (!riderList.last()) {
+        print = print + riderList.retrieve().toString() + "; ";
+        riderList.findNext();
+    }
+
+    print = print + riderList.retrieve().toString();
+
+    return print;
+}
 	
 
 	public LinkedList<IRider> getParticipants() {
