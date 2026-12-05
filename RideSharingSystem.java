@@ -42,7 +42,8 @@ public RideSharingSystem() {
 private <K extends Comparable<K>, T> void addToIndex(IBST<K, IBST<Integer, T>> index, K key,  int id, T obj) {
         if (index.findKey(key)) {
             index.retrieve().insert(id, obj);
-        } else {
+        } 
+		else   {
             IBST<Integer, T> group = new BST<Integer, T>();
             group.insert(id, obj);
             index.insert(key, group);
@@ -53,8 +54,7 @@ private <K extends Comparable<K>, T> void addToIndex(IBST<K, IBST<Integer, T>> i
 //////////////////////////////////////////////////////////
 
 
-private <K extends Comparable<K>, T> void removeFromIndex(IBST<K, IBST<Integer, T>> index,
-                                                              K key, int id) {
+private <K extends Comparable<K>, T> void removeFromIndex(IBST<K, IBST<Integer, T>> index, K key, int id) {
         if (!index.findKey(key))
             return;
         IBST<Integer, T> group = index.retrieve();
@@ -67,8 +67,7 @@ private <K extends Comparable<K>, T> void removeFromIndex(IBST<K, IBST<Integer, 
 
 
 	//////////////////////////////////////////////////////////
-private <K extends Comparable<K>, T> LinkedList<T> listOf(IBST<K, IBST<Integer, T>> index,
-                                                              K key) {
+private <K extends Comparable<K>, T> LinkedList<T> listOf(IBST<K, IBST<Integer, T>> index,  K key) {
         if (index.findKey(key)) {
             return index.retrieve().inOrder();
         }
@@ -157,8 +156,9 @@ private <K extends Comparable<K>, T> LinkedList<T> listOf(IBST<K, IBST<Integer, 
         if (ridersById.findKey(rider.getId()))
             return false;
         ridersById.insert(rider.getId(), rider);
+		 addToIndex(ridersByHomeCity, rider.getHomeCity(), rider.getId(), rider);
         addToIndex(ridersByName, rider.getName(), rider.getId(), rider);
-        addToIndex(ridersByHomeCity, rider.getHomeCity(), rider.getId(), rider);
+       
         return true;
     }
 //////////////////////////////////////////////////////////
@@ -188,14 +188,14 @@ public LinkedList<IRider> searchRidersByName(String fullName) {
         IRider rider = searchRiderById(riderId);
         if (rider == null)
             return false;
-        LinkedList<IRide> scheduledRides = rider.getSchedule().inOrder();
-        if (!scheduledRides.empty()) {
-            scheduledRides.findFirst();
-            while (!scheduledRides.last()) {
-                leaveRide(rider, scheduledRides.retrieve());
-                scheduledRides.findNext();
+        LinkedList<IRide> scheduled = rider.getSchedule().inOrder();
+        if (!scheduled.empty()) {
+            scheduled.findFirst();
+            while (!scheduled.last()) {
+                leaveRide(rider, scheduled.retrieve());
+               scheduled.findNext();
             }
-            leaveRide(rider, scheduledRides.retrieve());
+            leaveRide(rider, scheduled.retrieve());
         }
         ridersById.removeKey(riderId);
         removeFromIndex(ridersByName, rider.getName(), riderId);
@@ -375,7 +375,7 @@ public LinkedList<IDriver> getAllDrivers() {
 			return -1;
 	
 		
-		IRide pRide = new PrivateRide  ( nextRideId++ , pickupLocation , dropoffLocation , timeSlot  , driver , rider);
+		IRide pRide = new PrivateRide  ( nextRideId++ , pickupLocation , dropoffLocation , timeSlot  , rider,driver );
 		rider.getSchedule().insert(timeSlot, pRide);
 		driver.getSchedule().insert(timeSlot , pRide);
 		addRideToIndexes(pRide);
