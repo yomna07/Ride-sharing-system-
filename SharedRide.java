@@ -35,7 +35,7 @@ public class SharedRide extends Ride implements ISharedRide{
 			
 	
 	
-	ppublic String toString() {
+	public String toString() {
     LinkedList<IRider> riderList = riders.inOrder();
 
     String print = "[Shared Ride] "
