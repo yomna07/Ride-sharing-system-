@@ -29,7 +29,7 @@ public class Rider extends Person implements IRider {
 	}
 	
 	public String toString() {
-		return super.toString() + "Rider Email: " + email + "\nRider Home City: " + city; 
-	}
+    return super.toString()+ ", Rider Email: " + email + ", Rider Home City: " + city;
+}
 
 }
