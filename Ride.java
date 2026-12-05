@@ -41,8 +41,14 @@ public abstract class Ride implements IRide{
 	public abstract boolean hasRider(int riderId);
 
 	public String toString() {
-		return "Ride ID: " + RideID + "\nPickup Location: " + pickUpLocation + "\nPick up time: " + timeSlot.getStart().format() +  "\nDropoff Location: " + dropOffLocation + "\nDrop off time: " + timeSlot.getEnd().format()  +"\nRide Driver: " + driver.getName() + "\nDriver ID: " + driver.getId() + "\n" ;
-	}
+    return "Ride ID: " + RideID
+        + ", Pickup Location: " + pickUpLocation
+        + ", Pick up time: " + timeSlot.getStart().format()
+        + ", Dropoff Location: " + dropOffLocation
+        + ", Drop off time: " + timeSlot.getEnd().format()
+        + ", Ride Driver: " + driver.getName()
+        + ", Driver ID: " + driver.getId();
+}
 
 	
 	public int compareTo(IRide other) { //comparing rides by ride ID
