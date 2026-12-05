@@ -47,8 +47,7 @@ public abstract class Person implements IPerson {
 	}
 	
 	public String toString() {
-		return "Name: " + name + "\nID: " + ID + "\nPhone Number: " + PhoneNumber + "\n";
-	}
-	
+    return "Name: " + name+ ", ID: " + ID + ", Phone Number: " + PhoneNumber;
+}
 	
 }
