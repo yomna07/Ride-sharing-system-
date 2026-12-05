@@ -2,7 +2,7 @@ public class PrivateRide extends Ride implements IPrivateRide{
 	
 	private final IRider rider; // one rider only
 	
-	public PrivateRide (int id, String pickupL , String dropoffL , ITimeSlot time,  IDriver d ,  IRider rider) {
+	public PrivateRide (int id, String pickupL , String dropoffL , ITimeSlot time, IRider rider ,IDriver d ) {
 		super (id , pickupL ,  dropoffL , time , d );
 		this.rider = rider;
 	}
