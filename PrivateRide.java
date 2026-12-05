@@ -20,7 +20,6 @@ public class PrivateRide extends Ride implements IPrivateRide{
 	}
 	
 	public String toString() {
-		return "[Private Ride]\n" + super.toString() + "Rider: " + rider.getName() +"\nRider ID: "+ rider.getId() +"\n";
-	}
-
+    return "[Private Ride] " + super.toString() + ", Rider: " + rider.getName() + ", Rider ID: " + rider.getId();
+}
 }
